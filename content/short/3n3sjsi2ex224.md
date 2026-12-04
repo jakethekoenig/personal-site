@@ -1,0 +1,1 @@
+<p>Wanted to try algo trading again and figured it was a good time to try `/goal`. Sol churned for 48 hours and didn&#x27;t find anything that &quot;earned a live test&quot; I suggested a simple strat which earned ~$100/day in backtest and has kept printing live</p>

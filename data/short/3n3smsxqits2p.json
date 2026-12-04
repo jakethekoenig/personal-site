@@ -1,0 +1,36 @@
+{
+    "Title": "They solved it?!",
+    "Author": "Jake Koenig",
+    "URL": "3n3smsxqits2p",
+    "Template": "tweet.temp",
+    "Date": "2026-12-04",
+    "Content": "short/3n3smsxqits2p.md",
+    "Summary": "They solved it?!",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n3smsxqits2p",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n3smsxqits2p",
+            "https://x.com/ja3k_/status/2128661224028004567"
+        ]
+    ],
+    "original_date": "2026-12-04T01:21:25.678Z",
+    "media": [
+        {
+            "type": "photo",
+            "url": "/asset/bluesky/3n3smsxqits2p_1.webp",
+            "original_url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:hdbroi7ep3cg76jeppowcsg6/bafkreic3kxc253jnctg3ggplrtslepf2ukfruqtgeggbh2p3ciiobbnhk4",
+            "alt": "",
+            "source_post_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n3smsxqits2p"
+        }
+    ],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n3smsxqits2p",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n3smsxqits2p"
+    ],
+    "og_image": "/asset/bluesky/3n3smsxqits2p_1.webp"
+}
