@@ -13,7 +13,8 @@
     "tweet_id": "3n4nus5akk227",
     "posts": [
         [
-            "https://bsky.app/profile/ja3k.bsky.social/post/3n4nus5akk227"
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n4nus5akk227",
+            "https://x.com/ja3k_/status/2132590164086301050"
         ]
     ],
     "original_date": "2026-12-14T21:26:00.768Z",
@@ -22,6 +23,5 @@
     "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n4nus5akk227",
     "post_uris": [
         "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n4nus5akk227"
-    ],
-    "twitter_crosspost_pending": true
+    ]
 }
