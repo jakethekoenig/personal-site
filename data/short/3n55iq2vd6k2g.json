@@ -1,0 +1,27 @@
+{
+    "Title": "Whatcha dune this weekend?",
+    "Author": "Jake Koenig",
+    "URL": "3n55iq2vd6k2g",
+    "Template": "tweet.temp",
+    "Date": "2026-12-21",
+    "Content": "short/3n55iq2vd6k2g.md",
+    "Summary": "Whatcha dune this weekend?",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n55iq2vd6k2g",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n55iq2vd6k2g",
+            "https://x.com/ja3k_/status/2134841953485254900"
+        ]
+    ],
+    "original_date": "2026-12-21T02:32:42.103Z",
+    "media": [],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n55iq2vd6k2g",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n55iq2vd6k2g"
+    ]
+}
