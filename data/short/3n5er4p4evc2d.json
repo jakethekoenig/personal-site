@@ -1,0 +1,36 @@
+{
+    "Title": "Running bit where every time the kids ask for a giraffe drawing I give it a longer neck. Merry Ch...",
+    "Author": "Jake Koenig",
+    "URL": "3n5er4p4evc2d",
+    "Template": "tweet.temp",
+    "Date": "2026-12-23",
+    "Content": "short/3n5er4p4evc2d.md",
+    "Summary": "Running bit where every time the kids ask for a giraffe drawing I give it a longer neck. Merry Christmas!",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n5er4p4evc2d",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n5er4p4evc2d",
+            "https://x.com/ja3k_/status/2135903414265479600"
+        ]
+    ],
+    "original_date": "2026-12-23T23:51:34.060Z",
+    "media": [
+        {
+            "type": "photo",
+            "url": "/asset/bluesky/3n5er4p4evc2d_1.webp",
+            "original_url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:hdbroi7ep3cg76jeppowcsg6/bafkreibkhgrl7vok7wzfa4ktefcwdtanahuiz42n7ao3q6rqgiwmqqhdai",
+            "alt": "",
+            "source_post_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5er4p4evc2d"
+        }
+    ],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5er4p4evc2d",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5er4p4evc2d"
+    ],
+    "og_image": "/asset/bluesky/3n5er4p4evc2d_1.webp"
+}
