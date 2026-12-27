@@ -2,7 +2,7 @@
 	"Title": "The Math may be Useful",
 	"Author": "Jake Koenig",
 	"URL": "math",
-	"og_image": "/asset/smbc-math.png",
+	"og_image": "/asset/smbc-math-og.png",
 	"Template": "blog.temp",
 	"Date": "2026-12-26",
 	"Content": "blog/math.md",
