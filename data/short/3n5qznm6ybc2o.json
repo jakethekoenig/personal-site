@@ -1,0 +1,36 @@
+{
+    "Title": "My dot reads all my posts and made this for me",
+    "Author": "Jake Koenig",
+    "URL": "3n5qznm6ybc2o",
+    "Template": "tweet.temp",
+    "Date": "2026-12-28",
+    "Content": "short/3n5qznm6ybc2o.md",
+    "Summary": "My dot reads all my posts and made this for me",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n5qznm6ybc2o",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n5qznm6ybc2o",
+            "https://x.com/ja3k_/status/2137654064418628075"
+        ]
+    ],
+    "original_date": "2026-12-28T20:56:08.221Z",
+    "media": [
+        {
+            "type": "photo",
+            "url": "/asset/bluesky/3n5qznm6ybc2o_1.webp",
+            "original_url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:hdbroi7ep3cg76jeppowcsg6/bafkreiakvpsvnhzbmpgnrwii5amiqaep2jyirpdcq6dkz6kqnm5qdachuq",
+            "alt": "",
+            "source_post_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5qznm6ybc2o"
+        }
+    ],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5qznm6ybc2o",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5qznm6ybc2o"
+    ],
+    "og_image": "/asset/bluesky/3n5qznm6ybc2o_1.webp"
+}
