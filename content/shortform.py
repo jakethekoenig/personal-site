@@ -1,13 +1,11 @@
-import json
-import os
 import sys
 from pathlib import Path
 
-# Add the integrated build scripts to the path to import the markdown processor.
+# Share the renderer with individual post pages.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "build"))
-from content import md2html
 from shortform_render import (
-    render_thread_content,
+    render_archive_post,
+    render_short_content,
     shortform_sort_key,
     source_links_html,
     thread_indicator_text,
@@ -43,36 +41,18 @@ def generate(data, index):
 
 def generate_tweet_html(tweet_data):
     """Generate HTML for a single tweet or thread"""
-    
-    # Check if this is a thread
-    is_thread = tweet_data.get('is_thread', False)
-    
-    if is_thread:
-        return generate_thread_html(tweet_data)
+    path = Path("content") / tweet_data.get("Content", "")
+    if path.is_file():
+        rendered = render_short_content(path.read_text(encoding="utf-8"), tweet_data)
     else:
-        return generate_single_tweet_html(tweet_data)
+        rendered = render_archive_post(tweet_data.get("Summary", ""))
 
-def generate_single_tweet_html(tweet_data):
+    if tweet_data.get("is_thread"):
+        return generate_thread_html(tweet_data, rendered)
+    return generate_single_tweet_html(tweet_data, rendered)
+
+def generate_single_tweet_html(tweet_data, tweet_content):
     """Generate HTML for a single tweet"""
-    
-    # Read the tweet content
-    content_path = os.path.join("content", tweet_data.get("Content", ""))
-    tweet_content = ""
-    
-    if os.path.exists(content_path):
-        with open(content_path, 'r', encoding='utf-8') as f:
-            tweet_content = f.read()
-    else:
-        tweet_content = tweet_data.get("Summary", "")
-    
-    # Clean up the content
-    tweet_content = tweet_content.strip()
-    
-    # Process markdown content properly
-    if tweet_content:
-        tweet_content = md2html(tweet_content)
-        # Add tweet-specific image class to any images
-        tweet_content = tweet_content.replace('<img ', '<img class="tweet-image" ')
     
     # Generate individual page link
     individual_page_url = f"/{tweet_data.get('relative_path', '')}"
@@ -97,24 +77,8 @@ def generate_single_tweet_html(tweet_data):
     
     return html
 
-def generate_thread_html(thread_data):
+def generate_thread_html(thread_data, rendered_thread):
     """Generate HTML for a tweet thread"""
-    
-    # Read the thread content
-    content_path = os.path.join("content", thread_data.get("Content", ""))
-    thread_content = ""
-    
-    if os.path.exists(content_path):
-        with open(content_path, 'r', encoding='utf-8') as f:
-            thread_content = f.read()
-    else:
-        thread_content = thread_data.get("Summary", "")
-    
-    rendered_thread = render_thread_content(
-        thread_content,
-        md2html,
-        thread_data.get("Summary", ""),
-    )
     
     # Generate HTML for the thread
     individual_page_url = f"/{thread_data.get('relative_path', '')}"

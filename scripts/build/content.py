@@ -1,13 +1,15 @@
 from importlib import util
 from my_auto_card import insert_autocard
 from my_mathjax import mathjax
-from shortform_render import render_thread_content
+from shortform_render import render_short_content
 import json
 import os
 import re
 
 def generate_content(data, index, content_dir="content/"):
     content = get_content(data, index, content_dir)
+    if data.get("Template") in {"tweet.temp", "tweets.temp"}:
+        return content
     if not data.get("skip_post_processing"):
         content = generate_footers(content)
         content = insert_autocard(content)
@@ -31,12 +33,8 @@ def get_content(data, index, content_dir):
         with open(os.path.join(content_dir, path)) as c:
             if ext==".md":
                 raw_content = c.read()
-                if data.get("is_thread") and data.get("Template") == "tweet.temp":
-                    return render_thread_content(
-                        raw_content,
-                        md2html,
-                        data.get("Summary", ""),
-                    )
+                if data.get("Template") == "tweet.temp":
+                    return render_short_content(raw_content, data)
                 return md2html(raw_content)
             else:
                 return c.read()
@@ -78,10 +76,65 @@ def replaceinlinecode(line):
         at = ope + len(text)
     return line
 
+# Skip code, MathJax expressions and HTML tags (including link attributes).
+EMPHASIS_TOKEN = re.compile(
+    r"""<code\b[^>]*>.*?</code>|\\\(.*?\\\)|\\\[.*?\\\]"""
+    r"""|</?[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*')*>"""
+    r"""|\\[*_]|[*]+|_+"""
+)
+
+
+def replace_emphasis(line):
+    if '*' not in line and '_' not in line:
+        return line
+
+    parts = []
+    openers = []
+    start = 0
+    for match in EMPHASIS_TOKEN.finditer(line):
+        marker = match.group()
+        if marker.startswith(('\\*', '\\_')):
+            parts.extend([line[start:match.start()], marker[1]])
+            start = match.end()
+            continue
+        if marker[0] not in '*_':
+            continue
+
+        before = line[match.start() - 1] if match.start() else ' '
+        after = line[match.end():match.end() + 1] or ' '
+        if before.isalnum() and after.isalnum():
+            continue
+
+        parts.append(line[start:match.start()])
+        start = match.end()
+        # Leave opening markers literal until a matching closer appears.
+        while marker and not before.isspace() and openers:
+            index = openers[-1]
+            opening = parts[index]
+            if opening[0] != marker[0]:
+                break
+            size = min(2, len(opening), len(marker))
+            tag = 'strong' if size == 2 else 'em'
+            parts[index] = opening[:-size]
+            parts[index + 1] = f'<{tag}>' + parts[index + 1]
+            parts.append(f'</{tag}>')
+            marker = marker[size:]
+            if size == len(opening):
+                openers.pop()
+        if marker and not after.isspace():
+            openers.append(len(parts))
+            # A run like *** can open two nested tags at the same position.
+            parts.extend([marker, ''])
+        elif marker:
+            parts.append(marker)
+    parts.append(line[start:])
+    return ''.join(parts)
+
+
 def replaceInlineFeatures(line):
     line = replaceinlinecode(line)
     line = replacelinks(line)
-    return line
+    return replace_emphasis(line)
 
 def render_quote(lines):
     attribution = None
@@ -114,6 +167,13 @@ def md2html(content):
     codemode=False
     list_depth = []
     for line in lines:
+        if codemode:
+            if line.strip() == '```':
+                codemode = False
+                ans += '</code></pre>\n'
+            else:
+                ans += line + '\n'
+            continue
         if line.startswith('<') or line.startswith("[b["):
             ans+=replaceInlineFeatures(line)+'\n'
             continue
@@ -132,7 +192,7 @@ def md2html(content):
         if tokens[0] == '#'*depth:
             header = line.strip()[depth:].strip()
             headerId = header.lower().replace(" ","_") # A title can end with a footnote. I don't want that in the id.
-            ans += wrap('h'+str(depth), header, a='id="'+ headerId +'"')
+            ans += wrap('h'+str(depth), replaceInlineFeatures(header), a='id="'+ headerId +'"')
         elif tokens[0][:2] == '![':
             tokens = re.split(r"\[|\]|\!|\(|\)|\"|'", line)
             tokens = [t for t in tokens if len(t)>0]
@@ -144,17 +204,12 @@ def md2html(content):
                 title = alt
             ans += wrap('p', '<img src="%s" alt="%s" title="%s"/>'%(source, alt, title))
         elif tokens[0] == '```':
-            codemode = not codemode
-            if codemode:
-                ans+='<pre><code>'
-            else:
-                ans+='</code></pre>\n'
+            codemode = True
+            ans += '<pre><code>'
         elif tokens[0] == '>':
             if not quotemode:
                 quotemode=True
             quote_lines.append(line[1:].strip())
-        elif codemode:
-            ans += line+'\n'
         elif tokens[0] in {'-', '*', '+'}:
             cur_depth = len(line) - len(line.lstrip())
             if len(list_depth) == 0:

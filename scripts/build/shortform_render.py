@@ -1,6 +1,7 @@
 """Shared rendering helpers for short-form cards and pages."""
 
 import html as html_lib
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -83,36 +84,72 @@ def shortform_sort_key(post_data):
     return timestamp, str(post_data.get("tweet_id", ""))
 
 
+# The X archive importer appends these records to the plain text of each post.
+ARCHIVE_IMAGE = re.compile(r"!\[Tweet image\]\((/asset/[^()\s]+)\)")
+ARCHIVE_VIDEO = re.compile(r"\[Video: (/asset/[^()\s]+)\]\(\1\)")
+ARCHIVE_QUOTE = re.compile(
+    r"(?:> <strong>@(\w+):</strong> (.*?)\n)?"
+    r"> \[(Quote tweet of @\w+|View original tweet|View original post on X)\]"
+    r"\((https://(?:twitter|x)\.com/\w+/status/\d+[^()\s]*)\)"
+)
+
+
+def render_archive_post(text):
+    blocks = []
+    for block in re.split(r"\n{2,}", text.strip()):
+        image = ARCHIVE_IMAGE.fullmatch(block)
+        video = ARCHIVE_VIDEO.fullmatch(block)
+        quote = ARCHIVE_QUOTE.fullmatch(block)
+        if image:
+            source = html_lib.escape(image[1])
+            blocks.append(f'<img class="tweet-image" src="{source}" alt="Tweet image">')
+        elif video:
+            source = html_lib.escape(video[1])
+            blocks.append(f'<video controls preload="metadata" src="{source}"></video>')
+        elif quote:
+            user, body, label, url = quote.groups()
+            link = f'<a href="{html_lib.escape(url)}" target="_blank">{label}</a>'
+            attribution = ""
+            if user:
+                attribution = f"<p><strong>@{user}:</strong> {html_lib.escape(body)}</p>"
+            blocks.append(f'<blockquote>{attribution}<p>{link}</p></blockquote>')
+        elif block:
+            # Some archived tweets already contain encoded entities such as &gt;.
+            escaped = html_lib.escape(html_lib.unescape(block), quote=False)
+            blocks.append("<p>" + escaped.replace("\n", "<br>") + "</p>")
+    return "\n".join(blocks)
+
+
 def parse_thread_parts(thread_content):
     if not thread_content.startswith("# Thread"):
         return []
 
+    sections = re.split(r"^## Tweet \d+$", thread_content, flags=re.MULTILINE)[1:]
     parts = []
-    for section in thread_content.split("## Tweet ")[1:]:
-        if not section.strip():
-            continue
-        lines = section.splitlines()
-        content_lines = []
-        for line in lines[1:]:
-            if line.strip() == "---":
-                break
-            if line.strip():
-                content_lines.append(line)
-        if content_lines:
-            parts.append("\n".join(content_lines).strip())
+    for section in sections:
+        part = section.rstrip().removesuffix("\n---").strip()
+        if part:
+            parts.append(part)
     return parts
 
 
-def render_thread_content(thread_content, render_markdown, fallback=""):
-    parts = parse_thread_parts(thread_content)
+def render_short_content(content, data):
+    # sync_bluesky already escapes text and renders link facets and embeds.
+    def render_post(part):
+        if data.get("bluesky_uri"):
+            return part.strip().replace("<img ", '<img class="tweet-image" ')
+        return render_archive_post(part)
+
+    if not data.get("is_thread"):
+        return render_post(content)
+
+    parts = parse_thread_parts(content)
     if not parts:
-        parts = [fallback]
+        return render_archive_post(data.get("Summary", ""))
 
     rendered_parts = []
     for part in parts:
-        rendered = render_markdown(part).replace(
-            "<img ", '<img class="tweet-image" ',
-        )
+        rendered = render_post(part)
         rendered_parts.append(
             """
             <div class="thread-tweet">
