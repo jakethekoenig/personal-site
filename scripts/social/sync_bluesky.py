@@ -161,9 +161,15 @@ def embedded_record_view(embed):
 
 
 def quoted_post_uri(post):
-    embed = post.get("embed", {})
+    embed = post.get("embed") or {}
     record_view = embedded_record_view(embed)
     record = record_view.get("record", {}) if isinstance(record_view, dict) else {}
+    if not record:
+        embed = post_record(post).get("embed") or {}
+        if embed.get("$type") == "app.bsky.embed.recordWithMedia":
+            embed = embed.get("record", {})
+        if embed.get("$type") == "app.bsky.embed.record":
+            record = embed.get("record", {})
     return record.get("uri") if isinstance(record, dict) else None
 
 
@@ -490,10 +496,12 @@ def crosspost_to_twitter(
     media_dir,
     username,
     skipped_uris=None,
+    quote_ids=None,
 ):
     """Mirror posts to X, using their public links as durable retry state."""
     post_links = [list(urls) for urls in post_links]
     skipped_uris = set(skipped_uris or [])
+    quote_ids = quote_ids or {}
     previous_id = None
 
     try:
@@ -520,6 +528,8 @@ def crosspost_to_twitter(
                 if previous_id:
                     payload["in_reply_to_tweet_id"] = previous_id
                 if index == 0:
+                    if post["uri"] in quote_ids:
+                        payload["quote_tweet_id"] = quote_ids[post["uri"]]
                     media_ids = []
                     for item in media_by_post.get(post["uri"], [])[:4]:
                         local_path = media_dir / Path(item["url"]).name
@@ -791,6 +801,19 @@ def save_thread(repo_root, client, actor, actor_did, posts):
     skipped_twitter_uris = list(existing_data.get("twitter_skipped_post_uris", []))
     twitter_complete = not existing_data.get("twitter_crosspost_pending", False)
     if twitter_crossposting_enabled():
+        quote_ids = {}
+        for post in posts:
+            quoted_uri = quoted_post_uri(post)
+            if not quoted_uri or post["uri"] in skipped_twitter_uris:
+                continue
+            if at_uri_did(quoted_uri) == actor_did:
+                tweet_id = original_tweet_id(repo_root, actor, quoted_uri)
+                if tweet_id:
+                    quote_ids[post["uri"]] = tweet_id
+                    continue
+            print(f"Skipping X quote of {quoted_uri}: no matching self-crosspost.")
+            skipped_twitter_uris.append(post["uri"])
+
         post_links, twitter_complete = crosspost_to_twitter(
             posts,
             post_links,
@@ -798,6 +821,7 @@ def save_thread(repo_root, client, actor, actor_did, posts):
             media_dir,
             os.environ.get("TWITTER_USERNAME", "ja3k_"),
             skipped_uris=skipped_twitter_uris,
+            quote_ids=quote_ids,
         )
 
     is_thread = len(posts) > 1
@@ -868,14 +892,14 @@ def save_thread(repo_root, client, actor, actor_did, posts):
     return data_path, twitter_complete
 
 
-def original_tweet_id(repo_root, actor, post):
+def original_tweet_id(repo_root, actor, post_uri):
     """Match the exact post within a thread and use its first tweet."""
-    public_url = bluesky_post_url(actor, post["uri"])
+    public_url = bluesky_post_url(actor, post_uri)
     for _, data in shortform_records(repo_root):
         uris = data.get("post_uris", [])
         for index, links in enumerate(data.get("posts", [])):
             if index < len(uris):
-                if uris[index] != post["uri"]:
+                if uris[index] != post_uri:
                     continue
             elif public_url not in links:
                 continue
@@ -948,7 +972,7 @@ def sync(repo_root, client, actor, state_path):
     # Newly imported originals now have their X links on disk.
     if twitter_crossposting_enabled():
         for post in reversed(self_reposts):
-            tweet_id = original_tweet_id(repo_root, actor, post)
+            tweet_id = original_tweet_id(repo_root, actor, post["uri"])
             if tweet_id:
                 _, posting_client = twitter_clients()
                 posting_client.retweet(tweet_id=tweet_id)

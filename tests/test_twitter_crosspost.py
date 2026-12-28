@@ -118,6 +118,47 @@ class RepostTest(unittest.TestCase):
         self.client.get_author_feed.return_value = {"feed": list(items)}
         return sync_bluesky.sync(self.repo, self.client, ACTOR, self.state)
 
+    def test_quote_with_media_attaches_original_tweet(self):
+        original = post("giraffe", "Longer neck")
+        sync_bluesky.write_json(self.repo / "data/short/giraffe.json", {
+            "post_uris": [original["uri"]],
+            "posts": [["https://x.com/ja3k_/status/123"]],
+        })
+        quote = post("drawing", "My dot reads all my posts and made this for me")
+        quote["embed"] = {
+            "$type": "app.bsky.embed.recordWithMedia#view",
+            "record": {
+                "$type": "app.bsky.embed.record#view",
+                "record": {"uri": original["uri"]},
+            },
+            "media": {
+                "$type": "app.bsky.embed.images#view",
+                "images": [{"fullsize": "https://example.org/photo.jpg", "alt": "Drawing"}],
+            },
+        }
+        self.client.download_media.return_value = (b"photo", "image/jpeg")
+        self.twitter.create_tweet.return_value.data = {"id": "456"}
+        with (
+            patch.object(sync_bluesky, "twitter_clients", return_value=(FakeMediaApi(), self.twitter)),
+            patch.object(sync_bluesky.time, "sleep"),
+        ):
+            sync_bluesky.save_thread(self.repo, self.client, ACTOR, DID, [quote])
+        self.twitter.create_tweet.assert_called_once_with(
+            text=quote["record"]["text"], media_ids=["media-1"], quote_tweet_id="123"
+        )
+        self.twitter.retweet.assert_not_called()
+
+    def test_unmatched_quote_is_skipped_even_with_commentary(self):
+        quote = post("quote", "Commentary")
+        quote["record"]["embed"] = {
+            "$type": "app.bsky.embed.record",
+            "record": {"uri": post("missing", "Original")["uri"]},
+        }
+        path, complete = sync_bluesky.save_thread(self.repo, self.client, ACTOR, DID, [quote])
+        self.assertTrue(complete)
+        self.assertEqual(json.loads(path.read_text())["twitter_skipped_post_uris"], [quote["uri"]])
+        self.twitter.create_tweet.assert_not_called()
+
     def test_repost_targets_exact_reply_once_without_importing_thread(self):
         root = post("root", "Root")
         reply = post("reply", "Reply", reply=root["uri"])
