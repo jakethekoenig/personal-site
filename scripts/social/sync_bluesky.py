@@ -20,6 +20,7 @@ DEFAULT_API_URL = "https://public.api.bsky.app"
 DEFAULT_STATE_FILE = ".github/bluesky-sync-state.json"
 AUTHOR_FEED_ENDPOINT = "app.bsky.feed.getAuthorFeed"
 POST_THREAD_ENDPOINT = "app.bsky.feed.getPostThread"
+REPOST_REASON = "app.bsky.feed.defs#reasonRepost"
 MAX_FEED_PAGES = 20
 TWITTER_CHARACTER_LIMIT = 280
 
@@ -563,6 +564,15 @@ def write_json(path, value):
     os.replace(temporary_path, path)
 
 
+def feed_checkpoint(item):
+    post = item.get("post", {})
+    reason = item.get("reason", {})
+    if reason.get("$type") == REPOST_REASON:
+        indexed_at = reason["indexedAt"]
+        return reason.get("uri") or f"{post['uri']}#repost-{indexed_at}", indexed_at
+    return post.get("uri", ""), post.get("indexedAt", "")
+
+
 def scan_feed(client, actor, state):
     marker_uri = state.get("last_seen_uri")
     marker_time = parse_datetime(state.get("last_seen_indexed_at"))
@@ -577,17 +587,15 @@ def scan_feed(client, actor, state):
         if not page_items:
             break
         if not newest_uri:
-            newest_post = page_items[0].get("post", {})
-            newest_uri = newest_post.get("uri", "")
-            newest_indexed_at = newest_post.get("indexedAt", "")
+            newest_uri, newest_indexed_at = feed_checkpoint(page_items[0])
 
         reached_marker = False
         for item in page_items:
-            post = item.get("post", {})
-            if post.get("uri") == marker_uri:
+            uri, indexed_at = feed_checkpoint(item)
+            if uri == marker_uri:
                 reached_marker = True
                 break
-            if marker_time != datetime.min and parse_datetime(post.get("indexedAt")) <= marker_time:
+            if marker_time != datetime.min and parse_datetime(indexed_at) <= marker_time:
                 reached_marker = True
                 break
             items.append(item)
@@ -676,8 +684,7 @@ def existing_media_paths(data_path, repo_root):
     return paths
 
 
-def existing_bluesky_data_path(repo_root, root_uri, public_url):
-    """Find a short-form record already associated with a Bluesky root."""
+def shortform_records(repo_root):
     data_dir = repo_root / "data" / "short"
     for path in data_dir.glob("*.json"):
         if path.name == "default.json":
@@ -686,6 +693,12 @@ def existing_bluesky_data_path(repo_root, root_uri, public_url):
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
+        yield path, data
+
+
+def existing_bluesky_data_path(repo_root, root_uri, public_url):
+    """Find a short-form record already associated with a Bluesky root."""
+    for path, data in shortform_records(repo_root):
         if data.get("bluesky_uri") == root_uri:
             return path
         if any(public_url in urls for urls in data.get("posts", [])):
@@ -855,18 +868,44 @@ def save_thread(repo_root, client, actor, actor_did, posts):
     return data_path, twitter_complete
 
 
+def original_tweet_id(repo_root, actor, post):
+    """Match the exact post within a thread and use its first tweet."""
+    public_url = bluesky_post_url(actor, post["uri"])
+    for _, data in shortform_records(repo_root):
+        uris = data.get("post_uris", [])
+        for index, links in enumerate(data.get("posts", [])):
+            if index < len(uris):
+                if uris[index] != post["uri"]:
+                    continue
+            elif public_url not in links:
+                continue
+            for url in links:
+                if is_twitter_post_url(url):
+                    return twitter_post_id(url)
+    return None
+
+
 def sync(repo_root, client, actor, state_path):
     state = load_state(state_path)
     actor_did = state["actor_did"]
     scan = scan_feed(client, actor, state)
-    eligible_posts = [
-        item.get("post", {})
-        for item in scan.items
-        if is_site_post(item.get("post", {}), actor_did)
-    ]
-    if not eligible_posts:
-        print(f"No new standalone posts or self-thread replies for @{actor}.")
+    if not scan.items:
+        print(f"No new feed items for @{actor}.")
         return 0
+
+    eligible_posts = []
+    self_reposts = []
+    for item in scan.items:
+        post = item.get("post", {})
+        reason = item.get("reason", {})
+        if reason.get("$type") == REPOST_REASON:
+            if (
+                reason.get("by", {}).get("did") == actor_did
+                and post.get("author", {}).get("did") == actor_did
+            ):
+                self_reposts.append(post)
+        elif is_site_post(post, actor_did):
+            eligible_posts.append(post)
 
     root_uris = []
     for post in reversed(eligible_posts):
@@ -905,6 +944,15 @@ def sync(repo_root, client, actor, state_path):
         raise RuntimeError(
             "One or more X cross-posts are incomplete; Bluesky checkpoint was not advanced"
         )
+
+    # Newly imported originals now have their X links on disk.
+    if twitter_crossposting_enabled():
+        for post in reversed(self_reposts):
+            tweet_id = original_tweet_id(repo_root, actor, post)
+            if tweet_id:
+                _, posting_client = twitter_clients()
+                posting_client.retweet(tweet_id=tweet_id)
+                print(f"Reposted tweet {tweet_id} on X.")
 
     state["last_seen_uri"] = scan.newest_uri
     state["last_seen_indexed_at"] = scan.newest_indexed_at

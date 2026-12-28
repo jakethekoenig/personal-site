@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 SOCIAL_SCRIPTS = Path(__file__).parents[1] / "scripts" / "social"
@@ -83,6 +83,111 @@ class FakeBlueskyClient:
 
     def get_post_thread(self, root_uri):
         return {"thread": {"post": self.root, "replies": []}}
+
+
+def repost(original):
+    return {
+        "post": original,
+        "reason": {
+            "$type": "app.bsky.feed.defs#reasonRepost",
+            "by": {"did": DID},
+            "uri": f"at://{DID}/app.bsky.feed.repost/new",
+            "indexedAt": "2026-08-26T12:00:00.000Z",
+        },
+    }
+
+
+class RepostTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        self.state = self.repo / "state.json"
+        sync_bluesky.write_json(self.state, {
+            "actor_did": DID,
+            "last_seen_indexed_at": "2026-08-25T12:00:00.000Z",
+        })
+        self.client = Mock()
+        self.twitter = Mock()
+        self.enterContext(patch.dict(os.environ, {"TWITTER_CROSSPOST_ENABLED": "true"}))
+        self.enterContext(
+            patch.object(sync_bluesky, "twitter_clients", return_value=(None, self.twitter))
+        )
+
+    def run_feed(self, *items):
+        self.client.get_author_feed.return_value = {"feed": list(items)}
+        return sync_bluesky.sync(self.repo, self.client, ACTOR, self.state)
+
+    def test_repost_targets_exact_reply_once_without_importing_thread(self):
+        root = post("root", "Root")
+        reply = post("reply", "Reply", reply=root["uri"])
+        item = repost(reply)
+        sync_bluesky.write_json(self.repo / "data/short/root.json", {
+            "post_uris": [root["uri"], reply["uri"]],
+            "posts": [
+                ["https://x.com/ja3k_/status/100"],
+                ["https://twitter.com/ja3k_/status/101", "https://x.com/ja3k_/status/102"],
+            ],
+        })
+        self.assertEqual(self.run_feed(item), 0)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["last_seen_uri"], item["reason"]["uri"])
+        self.assertEqual(state["last_seen_indexed_at"], item["reason"]["indexedAt"])
+        self.assertEqual(self.run_feed(item), 0)
+        self.twitter.retweet.assert_called_once_with(tweet_id="101")
+        self.twitter.create_tweet.assert_not_called()
+        self.client.get_post_thread.assert_not_called()
+
+    def test_skips_foreign_and_unmatched_reposts(self):
+        foreign = post("foreign", "Other")
+        foreign["author"]["did"] = "did:plc:other"
+        own = post("own", "Mine")
+        sync_bluesky.write_json(self.repo / "data/short/own.json", {
+            "post_uris": [own["uri"]],
+            "posts": [[sync_bluesky.bluesky_post_url(ACTOR, own["uri"])]],
+        })
+        with patch.object(sync_bluesky, "twitter_clients") as clients:
+            self.assertEqual(self.run_feed(repost(foreign), repost(own)), 0)
+            clients.assert_not_called()
+        self.client.get_post_thread.assert_not_called()
+
+    def test_repost_of_original_in_same_scan_uses_new_tweet(self):
+        original = post("root", "New")
+        original["indexedAt"] = "2026-08-26T11:00:00.000Z"
+        self.client.get_post_thread.return_value = {"thread": {"post": original}}
+        self.twitter.create_tweet.return_value.data = {"id": "123"}
+        with patch.object(sync_bluesky.time, "sleep"):
+            self.assertEqual(self.run_feed(repost(original), {"post": original}), 1)
+        self.twitter.create_tweet.assert_called_once_with(text="New")
+        self.twitter.retweet.assert_called_once_with(tweet_id="123")
+
+    def test_disabled_crossposting_skips_matching_repost(self):
+        with (
+            patch.dict(os.environ, {"TWITTER_CROSSPOST_ENABLED": "false"}),
+            patch.object(sync_bluesky, "original_tweet_id", return_value="123"),
+        ):
+            self.assertEqual(self.run_feed(repost(post("root", "Old"))), 0)
+        self.twitter.retweet.assert_not_called()
+        self.client.get_post_thread.assert_not_called()
+
+    def test_failed_repost_retries_using_saved_public_links(self):
+        original = post("root", "Old")
+        item = repost(original)
+        del item["reason"]["uri"]
+        sync_bluesky.write_json(self.repo / "data/short/old.json", {
+            "posts": [[
+                sync_bluesky.bluesky_post_url(ACTOR, original["uri"]),
+                "https://x.com/ja3k_/status/123",
+            ]],
+        })
+        self.twitter.retweet.side_effect = [RuntimeError("temporary failure"), None]
+        initial_state = self.state.read_text()
+        with self.assertRaisesRegex(RuntimeError, "temporary failure"):
+            self.run_feed(item)
+        self.assertEqual(self.state.read_text(), initial_state)
+        self.run_feed(item)
+        self.run_feed(item)
+        self.assertEqual(self.twitter.retweet.call_count, 2)
 
 
 class TwitterCrosspostTest(unittest.TestCase):
