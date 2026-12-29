@@ -1,0 +1,27 @@
+{
+    "Title": "Hi Dot! ja3k.com/blog/dot",
+    "Author": "Jake Koenig",
+    "URL": "3n5srxaesas2s",
+    "Template": "tweet.temp",
+    "Date": "2026-12-29",
+    "Content": "short/3n5srxaesas2s.md",
+    "Summary": "Hi Dot! ja3k.com/blog/dot",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n5srxaesas2s",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n5srxaesas2s",
+            "https://x.com/ja3k_/status/2137907507330756641"
+        ]
+    ],
+    "original_date": "2026-12-29T13:43:40.919Z",
+    "media": [],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5srxaesas2s",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5srxaesas2s"
+    ]
+}
