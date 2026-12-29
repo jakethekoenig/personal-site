@@ -1,0 +1,11 @@
+{
+	"Title": "I Appreciate my Dot",
+	"Author": "Jake Koenig",
+	"URL": "dot",
+	"og_image": "/asset/giraffe.png",
+	"Template": "blog.temp",
+	"Date": "2026-12-29",
+	"Content": "blog/dot.md",
+	"Categories": ["technology"],
+	"Summary": "I am often mildly amused by my Dot."
+}
