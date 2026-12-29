@@ -1,0 +1,27 @@
+{
+    "Title": "Writing more blogs I've been using neovim again for the first time in a while. I forgot how good ...",
+    "Author": "Jake Koenig",
+    "URL": "3n5tblns7hk2b",
+    "Template": "tweet.temp",
+    "Date": "2026-12-29",
+    "Content": "short/3n5tblns7hk2b.md",
+    "Summary": "Writing more blogs I've been using neovim again for the first time in a while. I forgot how good computers can be.",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n5tblns7hk2b",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n5tblns7hk2b",
+            "https://x.com/ja3k_/status/2137990760268182012"
+        ]
+    ],
+    "original_date": "2026-12-29T18:23:32.206Z",
+    "media": [],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5tblns7hk2b",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5tblns7hk2b"
+    ]
+}
