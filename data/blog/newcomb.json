@@ -1,0 +1,11 @@
+{
+	"Title": "Newcomb's Problem in a Limit",
+	"Author": "Jake Koenig",
+	"URL": "newcomb",
+	"og_image": "/asset/newcomb.png",
+	"Template": "blog.temp",
+	"Date": "2026-12-30",
+	"Content": "blog/newcomb.md",
+	"Categories": ["philosophy"],
+	"Summary": "The traditional weights given to Newcomb's problem are designed to warp your intuitions. Isomorphic problems have different intuitive optimal choices."
+}
