@@ -1,0 +1,1 @@
+<p>I&#x27;m on board with getting rid of all special account types. 401k/hsa/fsa/ira(trad&amp;roth)/529 (probably 100s of others I haven&#x27;t heard of and am losing money because of it! Someone told me nonprofits get their own 401ks?!) Will no one ever advocate for a simplification of anything ever?!</p>
