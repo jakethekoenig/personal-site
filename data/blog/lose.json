@@ -1,0 +1,11 @@
+{
+	"Title": "Sometimes You Lose",
+	"Author": "Jake Koenig",
+	"URL": "lose",
+	"og_image": "/asset/lose.png",
+	"Template": "blog.temp",
+	"Date": "2026-12-31",
+	"Content": "blog/lose.md",
+	"Categories": ["philosophy"],
+	"Summary": "You don't have to win every thought experiment."
+}

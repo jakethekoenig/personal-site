@@ -1,0 +1,15 @@
+Sometimes you lose even if you play well. Sometimes playing well MEANS losing. If you're dealt KK in Texas Hold'em you're supposed to get it all in pre-flop if you have the opportunity. And if they have AA that's just too bad. One can contort themselves inventing corner cases like being 1000 big blinds deep or the opponent is a nit who would only go all in pre-flop with exactly aces or in the actual game I'd have a stone cold read. I just wouldn't be there, that's a spot for losers. But at the end of the day good poker play doesn't mean winning every hand. It means on average winning more from the hands you win than you lose from those you lose.
+
+I worry people focused on decision theory spend too much time thinking about specific problems which they would like to win. The world is vast and lousy with situations. It's okay to hear a thought experiment and say "okay, I'd lose if you put me there". Nothing is as important as it seems when you're thinking about it. This post is partly a response to Eliezer's [Rationality is Systematized Winning](https://www.lesswrong.com/posts/4ARtkT3EYox3THYjF/rationality-is-systematized-winning). I agree in the long term people's rationality should be evaluated by their outcomes but I don't think you should be trying to win every thought experiment any more than you should be trying to win every hand of poker [[Though as I understand it this is how Elon Musk plays poker so maybe I'm just wrong.]]. 
+
+People would like to one box in [Newcomb's problem](https://ja3k.com/blog/newcomb) because they'd like to get a million dollars in the thought experiment. But is that reasonable? To me it doesn't sound more reasonable than saying in the poker thought experiment where you have Kings you'd like to go all in pre-flop if and only if your opponent wasn't dealt Aces.
+
+Let's consider the analogous problem of the prisoner's dilemma. I am totally fine biting the bullet that the correct decision is to defect in the idealized prisoner's dilemma with the following payoff matrix:
+
+<figure class='landscape'>
+<img src='/asset/prisoners-dilemma.png' alt='Simple prisoner dilemma payoff matrix.'>
+</figure>
+
+If these numbers represent the agent's true utilities then of course they should both defect. If the numbers have any other kind of unit like money or time in prison or whatever the thought experiment may be cooperation can easily be rational. If the agents are friends then part of their utility function should depend on their friend's well being. If they aren't friends but they're part of a community where other people are observing their behavior and will use it to decide whether to interact or cooperate with them in the future then it could be rational to cooperate. And these aren't special corner cases: In almost all human interaction both parties at least somewhat care about the other's well being and also rely on their own good reputation for continued success.
+
+Newcomb's problem is the same. In any kind of real world example either you would care about the predictor's opinion of you in some way or it would be some iterated game. 
