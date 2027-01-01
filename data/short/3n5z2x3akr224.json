@@ -1,0 +1,27 @@
+{
+    "Title": "Happy new year! My resolution is to write more. You all should resolve to read more please.",
+    "Author": "Jake Koenig",
+    "URL": "3n5z2x3akr224",
+    "Template": "tweet.temp",
+    "Date": "2027-01-01",
+    "Content": "short/3n5z2x3akr224.md",
+    "Summary": "Happy new year! My resolution is to write more. You all should resolve to read more please.",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n5z2x3akr224",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n5z2x3akr224",
+            "https://x.com/ja3k_/status/2138817376082674021"
+        ]
+    ],
+    "original_date": "2027-01-01T01:40:37.645Z",
+    "media": [],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5z2x3akr224",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n5z2x3akr224"
+    ]
+}
