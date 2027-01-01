@@ -1,0 +1,11 @@
+{
+	"Title": "You are not a Manager",
+	"Author": "Jake Koenig",
+	"URL": "manager",
+	"og_image": "/asset/manager.png",
+	"Template": "blog.temp",
+	"Date": "2027-1-01",
+	"Content": "blog/manager.md",
+	"Categories": ["technology"],
+	"Summary": "Working with agents isn't really like managing human employees at all."
+}
