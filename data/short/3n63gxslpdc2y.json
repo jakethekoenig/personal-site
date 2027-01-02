@@ -1,0 +1,36 @@
+{
+    "Title": "Bluesky post",
+    "Author": "Jake Koenig",
+    "URL": "3n63gxslpdc2y",
+    "Template": "tweet.temp",
+    "Date": "2027-01-02",
+    "Content": "short/3n63gxslpdc2y.md",
+    "Summary": "Bluesky post",
+    "Categories": [
+        "shorts",
+        "bluesky"
+    ],
+    "tweet_id": "3n63gxslpdc2y",
+    "posts": [
+        [
+            "https://bsky.app/profile/ja3k.bsky.social/post/3n63gxslpdc2y",
+            "https://x.com/ja3k_/status/2139159032657277240"
+        ]
+    ],
+    "original_date": "2027-01-02T00:21:06.503Z",
+    "media": [
+        {
+            "type": "photo",
+            "url": "/asset/bluesky/3n63gxslpdc2y_1.webp",
+            "original_url": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:hdbroi7ep3cg76jeppowcsg6/bafkreihszcka2au52ssufxjzabay7og53brqu6avfekaaiqj55eui5mvkm",
+            "alt": "",
+            "source_post_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n63gxslpdc2y"
+        }
+    ],
+    "is_thread": false,
+    "bluesky_uri": "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n63gxslpdc2y",
+    "post_uris": [
+        "at://did:plc:hdbroi7ep3cg76jeppowcsg6/app.bsky.feed.post/3n63gxslpdc2y"
+    ],
+    "og_image": "/asset/bluesky/3n63gxslpdc2y_1.webp"
+}
